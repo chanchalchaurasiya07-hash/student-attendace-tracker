@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Smart Attendance Tracker</title>
+    <style>
+        body {
+            font-family: Arial;
+            text-align: center;
+            background-color: #eef2f3;
+        }
+        .box {
+            background: white;
+            padding: 20px;
+            margin: 30px auto;
+            width: 350px;
+            border-radius: 10px;
+            box-shadow: 0px 0px 10px gray;
+        }
+        input {
+            margin: 10px;
+            padding: 8px;
+            width: 90%;
+        }
+        button {
+            margin: 8px;
+            padding: 10px;
+            width: 45%;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        .present { background-color: green; color: white; }
+        .absent { background-color: red; color: white; }
+        table {
+            margin: 20px auto;
+            border-collapse: collapse;
+            width: 80%;
+        }
+        table, th, td {
+            border: 1px solid black;
+        }
+        th, td {
+            padding: 10px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="box">
+    <h2>Smart Attendance Tracker</h2>
+
+    <input type="text" id="name" placeholder="Enter Name"><br>
+    <input type="text" id="subject" placeholder="Enter Subject"><br>
+    <input type="date" id="date"><br>
+
+    <button onclick="generateOTP()">Generate OTP</button><br>
+    <input type="text" id="otp" placeholder="Enter OTP"><br>
+
+    <button class="present" onclick="markAttendance('Present')">Present</button>
+    <button class="absent" onclick="markAttendance('Absent')">Absent</button><br>
+
+    <button onclick="showReport()">View Report</button>
+</div>
+
+<h3>Attendance Report</h3>
+<table id="reportTable">
+    <tr>
+        <th>Date</th>
+        <th>Status</th>
+    </tr>
+</table>
+
+<p id="percentage"></p>
+
+<script>
+let records = [];
+let generatedOTP = "";
+
+// OTP Generate
+function generateOTP() {
+    generatedOTP = Math.floor(1000 + Math.random() * 9000);
+    alert("Your Attendance OTP: " + generatedOTP);
+}
+
+// Mark Attendance
+function markAttendance(status) {
+    let name = document.getElementById("name").value;
+    let subject = document.getElementById("subject").value;
+    let date = document.getElementById("date").value;
+    let otp = document.getElementById("otp").value;
+
+    if(name === "" || subject === "" || date === "" || otp === "") {
+        alert("Please fill all fields!");
+        return;
+    }
+
+    if(otp != generatedOTP) {
+        alert("Proxy attempt detected 🚨\nWrong OTP!");
+        return;
+    }
+
+    records.push({date: date, status: status});
+    alert("Attendance Marked Successfully ✅");
+}
+
+// Show Report
+function showReport() {
+    let table = document.getElementById("reportTable");
+
+    table.innerHTML = `
+        <tr>
+            <th>Date</th>
+            <th>Status</th>
+        </tr>
+    `;
+
+    let present = 0;
+
+    for(let i = 0; i < records.length; i++) {
+        let row = table.insertRow();
+        row.insertCell(0).innerHTML = records[i].date;
+        row.insertCell(1).innerHTML = records[i].status;
+
+        if(records[i].status === "Present") present++;
+    }
+
+    let total = records.length;
+    let percent = total === 0 ? 0 : (present / total) * 100;
+
+    document.getElementById("percentage").innerHTML =
+        "Attendance Percentage: " + percent.toFixed(2) + "%";
+}
+</script>
+
+</body>
+</html>
